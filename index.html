@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>¿Te da la mínima? Campeonatos de España de natación 2027</title>
 <meta name="description" content="Escribe tu tiempo y mira a qué campeonatos de España de natación de 2027 te da, cuánto te falta y tus puntos World Aquatics.">
@@ -18,10 +20,11 @@
 <link rel="icon" href="/minima/icono.svg" type="image/svg+xml">
 <link rel="preload" href="/minima/fuentes/bigshoulders-900.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/minima/estilos.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Mínima","url":"https://g0kut0.github.io/minima/","inLanguage":"es","applicationCategory":"SportsApplication","operatingSystem":"Cualquiera","isAccessibleForFree":true,"description":"Calculadora de mínimas de los campeonatos de España de natación de 2027 y de puntos World Aquatics."}</script>
 </head>
 <body>
 <header class="barra"><div class="ancho"><a class="marca" href="/minima/">mínima</a>
-<nav aria-label="Principal"><a href="/minima/#campeonatos">Mínimas</a><a href="/minima/#cartel">Cartel</a></nav></div></header>
+<nav aria-label="Principal"><a href="/minima/#campeonatos">Mínimas</a><a href="/minima/como-funcionan-las-minimas/">Guía</a><a href="/minima/#cartel">Cartel</a></nav></div></header>
 <main>
 <section class="agua"><div class="ancho">
 <h1>¿Te da la mínima?</h1>
@@ -36,7 +39,7 @@
 </form>
 </div></section>
 <section class="resultado" id="salida" aria-label="Resultado"><div class="ancho">
-<p id="resumen" role="status" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"></p>
+<p id="resumen" role="status" class="oculto"></p>
 <div class="puntos"><span class="cifra" id="pts">–</span><small id="pts-nota">puntos World Aquatics</small></div>
 <ul class="lista" id="lista"></ul>
 <p class="vacio" id="vacio" hidden>Para ese año de nacimiento no hay campeonatos de España con mínima en 2027. Los campeonatos máster no están incluidos.</p>
@@ -45,15 +48,16 @@
 <section class="cartel" id="cartel"><div class="ancho">
 <div>
 <h2>Haz un cartel con tu marca</h2>
-<p>Usa el tiempo que has puesto arriba. Descárgalo gratis para Instagram o para el grupo del club.</p>
+<p>Usa el tiempo que has puesto arriba. Compártelo o descárgalo gratis para Instagram o para el grupo del club.</p>
 <form id="hacer-cartel" autocomplete="off">
 <div class="campo"><label for="nombre">Nombre</label><input type="text" id="nombre" name="nombre" maxlength="28"></div>
 <div class="campo"><label for="detalle">Club, competición o fecha</label><input type="text" id="detalle" name="detalle" maxlength="60"></div>
 <fieldset class="campo"><legend>Color</legend><div class="par tres"><label><input type="radio" name="color" value="placa" checked><span>Placa</span></label><label><input type="radio" name="color" value="agua"><span>Agua</span></label><label><input type="radio" name="color" value="noche"><span>Noche</span></label></div></fieldset>
+<button class="boton" type="button" id="compartir" hidden>Compartir cartel</button>
 <button class="boton">Descargar cartel</button>
 
 
-<p class="aviso" id="aviso-cartel" role="status" style="margin:0"></p>
+<p class="aviso" id="aviso-cartel" role="status"></p>
 </form>
 </div>
 <canvas id="lienzo" width="1080" height="1350" role="img" aria-label="Vista previa del cartel con tu tiempo"></canvas>
@@ -61,12 +65,15 @@
 <section class="bloque" id="campeonatos"><div class="ancho">
 <h2>Mínimas de los campeonatos de España 2027</h2>
 <ul class="indice"><li><a href="/minima/open-2027/"><strong>Absoluto Open P50</strong><span>Sabadell</span><span>5 al 9 de marzo</span></a></li><li><a href="/minima/junior-invierno-2027/"><strong>Junior P50 de marzo</strong><span>Sabadell</span><span>5 al 9 de marzo</span></a></li><li><a href="/minima/infantil-invierno-2027/"><strong>Infantil de invierno</strong><span>Cádiz</span><span>12 al 14 de marzo</span></a></li><li><a href="/minima/trials-2027/"><strong>Absoluto Trials P50</strong><span>Palma de Mallorca</span><span>27 al 30 de mayo</span></a></li><li><a href="/minima/alevin-2027/"><strong>Alevín P50</strong><span>Sede por determinar</span><span>8 al 11 de julio</span></a></li><li><a href="/minima/infantil-verano-2027/"><strong>Infantil de verano</strong><span>Sabadell</span><span>15 al 18 de julio</span></a></li><li><a href="/minima/junior-verano-2027/"><strong>Junior de verano</strong><span>Sabadell</span><span>22 al 25 de julio</span></a></li></ul>
+<h2 class="medio">Por prueba</h2><ul class="chips"><li><a href="/minima/pruebas/50-libre/">50 libre</a></li><li><a href="/minima/pruebas/100-libre/">100 libre</a></li><li><a href="/minima/pruebas/200-libre/">200 libre</a></li><li><a href="/minima/pruebas/400-libre/">400 libre</a></li><li><a href="/minima/pruebas/800-libre/">800 libre</a></li><li><a href="/minima/pruebas/1500-libre/">1500 libre</a></li><li><a href="/minima/pruebas/50-espalda/">50 espalda</a></li><li><a href="/minima/pruebas/100-espalda/">100 espalda</a></li><li><a href="/minima/pruebas/200-espalda/">200 espalda</a></li><li><a href="/minima/pruebas/50-braza/">50 braza</a></li><li><a href="/minima/pruebas/100-braza/">100 braza</a></li><li><a href="/minima/pruebas/200-braza/">200 braza</a></li><li><a href="/minima/pruebas/50-mariposa/">50 mariposa</a></li><li><a href="/minima/pruebas/100-mariposa/">100 mariposa</a></li><li><a href="/minima/pruebas/200-mariposa/">200 mariposa</a></li><li><a href="/minima/pruebas/200-estilos/">200 estilos</a></li><li><a href="/minima/pruebas/400-estilos/">400 estilos</a></li></ul>
+<h2 class="medio">Por año de nacimiento</h2><ul class="chips"><li><a href="/minima/nacidos-en-2015/">2015</a></li><li><a href="/minima/nacidos-en-2014/">2014</a></li><li><a href="/minima/nacidos-en-2013/">2013</a></li><li><a href="/minima/nacidos-en-2012/">2012</a></li><li><a href="/minima/nacidos-en-2011/">2011</a></li><li><a href="/minima/nacidos-en-2010/">2010</a></li><li><a href="/minima/nacidos-en-2009/">2009</a></li><li><a href="/minima/nacidos-en-2008/">2008</a></li><li><a href="/minima/nacidos-en-2007/">2007</a></li></ul>
+<h2 class="medio">Para entenderlo</h2><ul class="chips"><li><a href="/minima/como-funcionan-las-minimas/">Cómo funcionan las mínimas</a></li><li><a href="/minima/puntos-world-aquatics/">Puntos World Aquatics</a></li></ul>
 </div></section></main>
 <footer><div class="ancho">
 <p>Web hecha por un nadador. No es oficial ni tiene relación con la RFEN ni con World Aquatics. Tiempos copiados de las normativas publicadas y revisados el 23 de diciembre de 2026. Antes de inscribirte, confirma la mínima en el PDF oficial.</p>
 <p>Lo que escribes se queda en tu navegador: no se envía a ningún sitio. GitHub, que aloja la web, registra la dirección IP de las visitas por seguridad.</p>
 <p>¿Ves un tiempo mal? Escribe a <a href="mailto:contacto@gammaestudio.es">contacto@gammaestudio.es</a>.</p>
 </div></footer>
-<script type="module" src="/minima/app.js"></script>
+<link rel="preload" href="/minima/datos.json" as="fetch" crossorigin><script type="module" src="/minima/app.js"></script>
 </body>
 </html>

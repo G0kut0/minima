@@ -104,3 +104,21 @@ footer p { max-width: 44rem; } footer p + p { margin-top: .75rem; }
   .indice a { grid-template-columns: 1fr 14rem 12rem; align-items: baseline; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Páginas de consulta */
+.oculto { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+h1.menor { font-size: clamp(2.75rem, 8vw, 6rem); margin-bottom: 1.25rem; }
+h2.medio { font-size: 2.25rem; }
+.migas { background: var(--agua); color: #fff; } .migas .ancho { padding-top: .75rem; } .migas a { display: inline-block; padding: .4rem 0; }
+.migas + .agua { padding-top: 1rem; }
+.chips { list-style: none; padding: 0; margin: 1rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.chips a { display: grid; place-items: center; min-height: 2.9rem; padding: 0 1rem; background: #fff; border-radius: 4px; font-weight: 700; text-decoration: none; }
+.chips a:hover { background: var(--tinta); color: #fff; }
+.chips + h2, .indice + h2, .tablas + h2, .margen + h2 { margin-top: 3rem; } .margen { margin-top: 1.5rem; }
+.texto { max-width: 44rem; } .texto p { margin-top: .75rem; } .texto h2:not(:first-child) { margin-top: 2.5rem; }
+.texto + section { margin: 2rem 0 3rem; } .texto + .tablas { margin-top: 3rem; }
+.formula { font-weight: 700; font-size: 1.15rem; background: #fff; padding: 1rem 1.25rem; }
+th small { display: block; font-weight: 400; color: var(--gris); }
+.cartel p.aviso, .cartel p.junto { margin: 0; }
+.migas, .migas + .agua { margin-top: -1px; }
+@media (max-width: 47.99rem) { tbody th { white-space: normal; min-width: 7rem; } thead th { white-space: normal; } th, td { padding-inline: .5rem; } }

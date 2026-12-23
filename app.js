@@ -12,7 +12,16 @@ const el = (etiqueta, clase, texto) => { const n = document.createElement(etique
 
 // Recuerda lo último que se buscó, solo en este navegador.
 const guardado = (() => { try { return JSON.parse(localStorage.getItem('minima')) ?? {}; } catch { return {}; } })();
-for (const form of [f, g]) for (const [k, v] of Object.entries(guardado)) if (form.elements[k]) form.elements[k].value = v;
+// Los enlaces de las tablas llegan con ?prueba=L100 o ?anio=2010. Solo se aceptan esas claves.
+const enlace = new URLSearchParams(location.search);
+for (const k of ['prueba', 'anio', 'sexo', 'piscina']) if (enlace.has(k)) guardado[k] = enlace.get(k);
+// Lo que viene de fuera solo entra si es una opción que existe; si no, se queda el valor de la página.
+for (const form of [f, g]) for (const [k, v] of Object.entries(guardado)) {
+  const campo = form.elements.namedItem(k);
+  if (!campo || typeof v !== 'string') continue;
+  const opciones = campo instanceof RadioNodeList ? [...campo] : campo.options && [...campo.options];
+  if (opciones ? opciones.some((o) => o.value === v) : campo.type === 'text') campo.value = opciones ? v : v.slice(0, campo.maxLength);
+}
 
 let ultimo = null;
 
@@ -82,9 +91,10 @@ export function datosCartel(ancho, alto, firma) {
 function pintar() { if (ultimo) dibujar($('#lienzo'), datosCartel(1080, 1350, CONFIG.nombre)); }
 
 export const avisar = (t = 'No se ha podido crear el archivo. Prueba en un ordenador o cierra otras pestañas.') => { $('#aviso-cartel').textContent = t; };
+const archivo = (final) => `cartel-${nombrePrueba(ultimo.prueba)}-${escribirTiempo(ultimo.tiempo)}`.replace(/[\s:,]/g, '-') + final;
 export function descargar(blob, final) {
   const a = el('a'); a.href = URL.createObjectURL(blob);
-  a.download = `cartel-${nombrePrueba(ultimo.prueba)}-${escribirTiempo(ultimo.tiempo)}`.replace(/[\s:,]/g, '-') + final;
+  a.download = archivo(final);
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4);
   avisar('Cartel descargado.');
 }
@@ -93,6 +103,22 @@ function bajar() {
   dibujar(l, datosCartel(1080, 1350, CONFIG.nombre));
   l.toBlob((b) => (b ? descargar(b, '.png') : avisar()), 'image/png');
 }
+
+// Abre el menú de compartir del móvil (Instagram, WhatsApp…). El archivo se crea sin esperas porque Safari
+// solo deja compartir justo después del toque.
+function comoArchivo() {
+  const l = document.createElement('canvas');
+  dibujar(l, datosCartel(1080, 1350, CONFIG.nombre));
+  const bytes = Uint8Array.from(atob(l.toDataURL('image/png').split(',')[1]), (c) => c.charCodeAt(0));
+  return new File([bytes], archivo('.png'), { type: 'image/png' });
+}
+const compartir = $('#compartir');
+compartir.hidden = !navigator.canShare?.({ files: [new File([''], 'cartel.png', { type: 'image/png' })] });
+compartir.addEventListener('click', async () => {
+  if (!ultimo) return;
+  try { await navigator.share({ files: [comoArchivo()] }); }
+  catch (e) { if (e.name !== 'AbortError') avisar('No se ha podido abrir el menú de compartir. Descarga el cartel y súbelo desde la app.'); }
+});
 
 function guardar() {
   const o = {};
