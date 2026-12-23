@@ -1,8 +1,8 @@
-import { leerTiempo, escribirTiempo, puntos, comprobar, columna, nombrePrueba } from './calculo.js?v=d5423875';
-import { dibujar } from './cartel.js?v=d5423875';
-import { CONFIG } from './config.js?v=d5423875';
+import { leerTiempo, escribirTiempo, puntos, comprobar, columna, nombrePrueba } from './calculo.js?v=631b238e';
+import { pintarCartel, esLiso, DURACION } from './escenas.js?v=631b238e';
+import { CONFIG } from './config.js?v=631b238e';
 
-const { campeonatos, base } = await (await fetch(new URL('datos.json?v=d5423875', import.meta.url))).json();
+const { campeonatos, base } = await (await fetch(new URL('datos.json?v=631b238e', import.meta.url))).json();
 const $ = (s) => document.querySelector(s);
 const f = $('#calculadora'), g = $('#hacer-cartel');
 const DIA = 864e5;
@@ -90,44 +90,97 @@ function calcular() {
 export function datosCartel(ancho, alto, firma) {
   const e = g.elements, logro = ultimo.si[0]?.campeonato;
   return {
-    ancho, alto, firma, color: e.color.value, prueba: nombrePrueba(ultimo.prueba), piscina: ultimo.piscina,
+    ancho, alto, firma, arriba: 0, abajo: 0, estilo: e.estilo.value, color: esLiso(e.estilo.value) ? e.estilo.value : 'placa', // el A3 solo usa los lisos
+    calle: e.calle.value, puesto: e.puesto.value, prueba: nombrePrueba(ultimo.prueba), piscina: ultimo.piscina,
     tiempo: escribirTiempo(ultimo.tiempo), nombre: e.nombre.value.trim(), detalle: e.detalle.value.trim(), puntos: ultimo.pts,
     logro: logro ? `Mínima · Cto. de España ${logro.nombre}` : '',
   };
 }
 const historia = () => g.elements.formato.value === 'historia';
-const paraInstagram = () => ({ ...datosCartel(1080, historia() ? 1420 : 1350, CONFIG.nombre), ...(historia() && { arriba: 250, abajo: 250 }) });
-function pintar() { if (ultimo) dibujar($('#lienzo'), paraInstagram()); }
+const paraInstagram = (k = 1) => ({ ...datosCartel(1080 * k, (historia() ? 1420 : 1350) * k, CONFIG.nombre), ...(historia() && { arriba: 250 * k, abajo: 250 * k }) });
+const lienzo = $('#lienzo');
+
+// Vista previa: quieta, o animada a la mitad de tamaño para que vaya fluida.
+let reproduciendo = 0;
+function pintar() {
+  cancelAnimationFrame(reproduciendo); reproduciendo = 0;
+  if (ultimo) pintarCartel(lienzo, paraInstagram());
+}
+function reproducir() {
+  if (!ultimo) return;
+  cancelAnimationFrame(reproduciendo);
+  const d = paraInstagram(.5), inicio = performance.now();
+  const paso = (ahora) => {
+    const t = (ahora - inicio) / 1000;
+    if (t >= DURACION) return pintar();
+    pintarCartel(lienzo, d, Math.max(0, t)); reproduciendo = requestAnimationFrame(paso);
+  };
+  reproduciendo = requestAnimationFrame(paso);
+}
+$('#animar').addEventListener('click', reproducir);
+
+// Miniaturas con el tiempo y el nombre de verdad, de una en una para no bloquear la página.
+let turno = 0, cerca = false;
+function miniaturas(espera = 400) {
+  clearTimeout(turno); if (!ultimo || !cerca) return;
+  const cola = [...document.querySelectorAll('.estilos canvas')];
+  const una = () => { const l = cola.shift(); if (!l) return; if (!reproduciendo) pintarCartel(l, { ...datosCartel(216, 270, ''), estilo: l.dataset.estilo }); else cola.unshift(l); turno = setTimeout(una, reproduciendo ? 300 : 20); };
+  turno = setTimeout(una, espera);
+}
+function extras() { for (const n of document.querySelectorAll('[data-para]')) n.hidden = !n.dataset.para.split(' ').includes(g.elements.estilo.value); }
 
 export const avisar = (t = 'No se ha podido crear el archivo. Prueba en un ordenador o cierra otras pestañas.') => { $('#aviso-cartel').textContent = t; };
 const archivo = (final) => `cartel-${nombrePrueba(ultimo.prueba)}-${escribirTiempo(ultimo.tiempo)}`.replace(/[\s:,]/g, '-') + final;
-export function descargar(blob, final) {
+export function descargar(blob, final, hecho = 'Cartel descargado.') {
   const a = el('a'); a.href = URL.createObjectURL(blob);
   a.download = archivo(final);
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4);
-  avisar('Cartel descargado.');
+  avisar(hecho);
 }
-function bajar() {
-  const l = document.createElement('canvas');
-  dibujar(l, paraInstagram());
-  l.toBlob((b) => (b ? descargar(b, historia() ? '-historia.png' : '.png') : avisar()), 'image/png');
-}
-
-// Abre el menú de compartir del móvil (Instagram, WhatsApp…). El archivo se crea sin esperas porque Safari
-// solo deja compartir justo después del toque.
+// El archivo se crea sin esperas porque Safari solo deja compartir justo después del toque.
+// Las escenas van en JPEG: con tanta agua, un PNG pesaría varios megas.
 function comoArchivo() {
-  const l = document.createElement('canvas');
-  dibujar(l, paraInstagram());
-  const bytes = Uint8Array.from(atob(l.toDataURL('image/png').split(',')[1]), (c) => c.charCodeAt(0));
-  return new File([bytes], archivo(historia() ? '-historia.png' : '.png'), { type: 'image/png' });
+  const l = document.createElement('canvas'), liso = esLiso(g.elements.estilo.value), tipo = liso ? 'image/png' : 'image/jpeg';
+  pintarCartel(l, paraInstagram());
+  const bytes = Uint8Array.from(atob(l.toDataURL(tipo, .94).split(',')[1]), (c) => c.charCodeAt(0));
+  l.width = l.height = 0;
+  return new File([bytes], archivo((historia() ? '-historia' : '') + (liso ? '.png' : '.jpg')), { type: tipo });
+}
+const puedeCompartir = (tipo, ext) => Boolean(navigator.canShare?.({ files: [new File(['x'], `cartel.${ext}`, { type: tipo })] }));
+// Abre el menú de compartir del móvil (Instagram, WhatsApp…).
+async function enviar(file) {
+  try { await navigator.share({ files: [file] }); }
+  catch (e) { if (e.name !== 'AbortError') avisar('No se ha podido abrir el menú de compartir. Descárgalo y súbelo desde la app.'); }
 }
 const compartir = $('#compartir');
-compartir.hidden = !navigator.canShare?.({ files: [new File([''], 'cartel.png', { type: 'image/png' })] });
-compartir.addEventListener('click', async () => {
+compartir.hidden = !puedeCompartir('image/png', 'png');
+compartir.addEventListener('click', () => { if (ultimo) enviar(comoArchivo()); });
+function bajar() {
   if (!ultimo) return;
-  try { await navigator.share({ files: [comoArchivo()] }); }
-  catch (e) { if (e.name !== 'AbortError') avisar('No se ha podido abrir el menú de compartir. Descarga el cartel y súbelo desde la app.'); }
+  try { const a = comoArchivo(); descargar(a, a.name.slice(archivo('').length)); } catch { avisar(); }
+}
+
+// Vídeo: primero se crea (tarda unos segundos) y luego se comparte con otro toque, que es lo que exige el navegador.
+const bVideo = $('#video'), bEnviar = $('#compartir-video'), bBajar = $('#bajar-video');
+let video = null, pedido = 0;
+function olvidarVideo() { pedido++; video = null; bVideo.disabled = false; bVideo.textContent = 'Crear vídeo animado'; bEnviar.hidden = bBajar.hidden = true; }
+bVideo.addEventListener('click', async () => {
+  if (!ultimo) return;
+  olvidarVideo(); pintar();
+  const mio = pedido; bVideo.disabled = true; avisar('No cierres esta página mientras se crea el vídeo.');
+  try {
+    const { crearVideo } = await import('./video.js?v=631b238e');
+    const blob = await crearVideo(paraInstagram(), (k) => { if (mio !== pedido) return false; bVideo.textContent = `Creando vídeo: ${Math.round(k * 100)} %`; });
+    if (!blob || mio !== pedido) return;
+    video = new File([blob], archivo((historia() ? '-historia' : '') + '.mp4'), { type: 'video/mp4' });
+    bEnviar.hidden = !puedeCompartir('video/mp4', 'mp4'); bBajar.hidden = false;
+    bVideo.textContent = 'Crear otra vez'; avisar('Vídeo listo: 6 segundos, sin sonido.');
+  } catch (e) { if (mio === pedido) { olvidarVideo(); avisar('No se ha podido crear el vídeo en este navegador. La imagen sí funciona.'); } }
+  finally { if (mio === pedido) bVideo.disabled = false; }
 });
+bEnviar.addEventListener('click', () => { if (video) enviar(video); });
+bBajar.addEventListener('click', () => { if (video) descargar(video, video.name.slice(archivo('').length), 'Vídeo descargado.'); });
+import('./video.js?v=631b238e').then(({ sePuede }) => sePuede(1080, 1920)).then((si) => { bVideo.hidden = !si; }).catch(() => {});
 
 $('#compartir-resultado').addEventListener('click', async () => {
   if (!ultimo) return;
@@ -147,11 +200,17 @@ function guardar() {
   for (const form of [f, g]) for (const [k, v] of new FormData(form)) o[k] = v;
   try { localStorage.setItem('minima', JSON.stringify(o)); } catch { /* navegación privada: no se recuerda */ }
 }
-f.addEventListener('input', () => { calcular(); guardar(); });
-g.addEventListener('input', () => { pintar(); guardar(); });
+f.addEventListener('input', () => { olvidarVideo(); calcular(); guardar(); miniaturas(); });
+g.addEventListener('input', (ev) => {
+  olvidarVideo(); extras(); guardar();
+  if (ev.target.name === 'estilo' && !matchMedia('(prefers-reduced-motion: reduce)').matches) reproducir(); else pintar();
+  if (ev.target.name !== 'estilo' && ev.target.name !== 'formato') miniaturas();
+});
 f.addEventListener('submit', (ev) => { ev.preventDefault(); f.elements.tiempo.blur(); $('#salida').scrollIntoView(); });
 g.addEventListener('submit', (ev) => { ev.preventDefault(); bajar(); });
 
+extras();
 calcular();
 await Promise.all([document.fonts.load('900 100px Cartel', '0Á'), document.fonts.load('700 30px Texto', 'aá')]);
 pintar();
+new IntersectionObserver(([e], io) => { if (e.isIntersecting) { cerca = true; io.disconnect(); miniaturas(0); } }, { rootMargin: '600px' }).observe(g);

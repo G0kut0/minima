@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/minima/icono.svg" type="image/svg+xml">
 <link rel="preload" href="/minima/fuentes/bigshoulders-900.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/minima/estilos.css?v=d5423875">
+<link rel="stylesheet" href="/minima/estilos.css?v=631b238e">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Mínima","url":"https://g0kut0.github.io/minima/","inLanguage":"es","applicationCategory":"SportsApplication","operatingSystem":"Cualquiera","isAccessibleForFree":true,"description":"Calculadora de mínimas de los campeonatos de España de natación de 2027 y de puntos World Aquatics."}</script>
 </head>
 <body>
@@ -49,20 +49,26 @@
 <section class="cartel" id="cartel"><div class="ancho">
 <div>
 <h2>Haz un cartel con tu marca</h2>
-<p>Usa el tiempo que has puesto arriba. Compártelo o descárgalo gratis para Instagram o para el grupo del club.</p>
+<p>Usa el tiempo que has puesto arriba. Compártelo gratis en Instagram o en el grupo del club, como imagen o como vídeo.</p>
+</div>
+<div class="previa"><canvas id="lienzo" width="1080" height="1350" role="img" aria-label="Vista previa del cartel con tu tiempo"></canvas>
+<button class="boton" type="button" id="animar">Ver animación</button></div>
 <form id="hacer-cartel" autocomplete="off">
+<fieldset class="campo"><legend>Estilo</legend><div class="estilos"><label><input type="radio" name="estilo" value="fondo" checked><canvas data-estilo="fondo" width="216" height="270" aria-hidden="true"></canvas><span>Fondo</span></label><label><input type="radio" name="estilo" value="poyete"><canvas data-estilo="poyete" width="216" height="270" aria-hidden="true"></canvas><span>Poyete</span></label><label><input type="radio" name="estilo" value="podio"><canvas data-estilo="podio" width="216" height="270" aria-hidden="true"></canvas><span>Podio</span></label><label><input type="radio" name="estilo" value="marcador"><canvas data-estilo="marcador" width="216" height="270" aria-hidden="true"></canvas><span>Marcador</span></label><label><input type="radio" name="estilo" value="burbujas"><canvas data-estilo="burbujas" width="216" height="270" aria-hidden="true"></canvas><span>Burbujas</span></label><label><input type="radio" name="estilo" value="atardecer"><canvas data-estilo="atardecer" width="216" height="270" aria-hidden="true"></canvas><span>Atardecer</span></label><label><input type="radio" name="estilo" value="placa"><canvas data-estilo="placa" width="216" height="270" aria-hidden="true"></canvas><span>Placa</span></label><label><input type="radio" name="estilo" value="agua"><canvas data-estilo="agua" width="216" height="270" aria-hidden="true"></canvas><span>Agua</span></label><label><input type="radio" name="estilo" value="noche"><canvas data-estilo="noche" width="216" height="270" aria-hidden="true"></canvas><span>Noche</span></label></div></fieldset>
+<div class="campo" data-para="poyete marcador" hidden><label for="calle">Calle</label><select id="calle" name="calle"><option>0</option><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></div>
+<fieldset class="campo" data-para="podio" hidden><legend>Puesto</legend><div class="par tres"><label><input type="radio" name="puesto" value="1" checked><span>1.º</span></label><label><input type="radio" name="puesto" value="2"><span>2.º</span></label><label><input type="radio" name="puesto" value="3"><span>3.º</span></label></div></fieldset>
+<fieldset class="campo"><legend>Formato</legend><div class="par"><label><input type="radio" name="formato" value="publicacion" checked><span>Publicación</span></label><label><input type="radio" name="formato" value="historia"><span>Historia</span></label></div></fieldset>
 <div class="campo"><label for="nombre">Nombre</label><input type="text" id="nombre" name="nombre" maxlength="28"></div>
 <div class="campo"><label for="detalle">Club, competición o fecha</label><input type="text" id="detalle" name="detalle" maxlength="60"></div>
-<fieldset class="campo"><legend>Formato</legend><div class="par"><label><input type="radio" name="formato" value="publicacion" checked><span>Publicación</span></label><label><input type="radio" name="formato" value="historia"><span>Historia</span></label></div></fieldset>
-<fieldset class="campo"><legend>Color</legend><div class="par tres"><label><input type="radio" name="color" value="placa" checked><span>Placa</span></label><label><input type="radio" name="color" value="agua"><span>Agua</span></label><label><input type="radio" name="color" value="noche"><span>Noche</span></label></div></fieldset>
 <button class="boton" type="button" id="compartir" hidden>Compartir cartel</button>
 <button class="boton">Descargar cartel</button>
+<button class="boton" type="button" id="video" hidden>Crear vídeo animado</button>
+<button class="boton listo" type="button" id="compartir-video" hidden>Compartir vídeo</button>
+<button class="boton listo" type="button" id="bajar-video" hidden>Descargar vídeo</button>
 
 
 <p class="aviso" id="aviso-cartel" role="status"></p>
 </form>
-</div>
-<canvas id="lienzo" width="1080" height="1350" role="img" aria-label="Vista previa del cartel con tu tiempo"></canvas>
 </div></section>
 <section class="bloque" id="campeonatos"><div class="ancho">
 <h2>Mínimas de los campeonatos de España 2027</h2>
@@ -76,6 +82,6 @@
 <p>Lo que escribes se queda en tu navegador: no se envía a ningún sitio. GitHub, que aloja la web, registra la dirección IP de las visitas por seguridad.</p>
 <p>¿Ves un tiempo mal? Escribe a <a href="mailto:contacto@gammaestudio.es">contacto@gammaestudio.es</a>.</p>
 </div></footer>
-<link rel="preload" href="/minima/datos.json?v=d5423875" as="fetch" crossorigin><script type="module" src="/minima/app.js?v=d5423875"></script>
+<link rel="preload" href="/minima/datos.json?v=631b238e" as="fetch" crossorigin><script type="module" src="/minima/app.js?v=631b238e"></script>
 </body>
 </html>
