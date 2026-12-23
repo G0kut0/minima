@@ -1,6 +1,6 @@
 // Convierte el cartel animado en un MP4 dentro del navegador, fotograma a fotograma: no depende de lo rápido que vaya el móvil.
-import { pintarCartel, DURACION } from './escenas.js?v=631b238e';
-import { mp4 } from './mp4.js?v=631b238e';
+import { pintarCartel, DURACION } from './escenas.js?v=a0ecb86b';
+import { mp4 } from './mp4.js?v=a0ecb86b';
 
 const FPS = 30;
 // Cede el turno a la página. Con setTimeout, un navegador en segundo plano tardaría un segundo por fotograma.

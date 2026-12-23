@@ -147,3 +147,8 @@ th small { display: block; font-weight: 400; color: var(--gris); }
   .cartel .ancho { align-items: start; grid-template-rows: auto 1fr; } .previa { grid-area: 1 / 2 / 3 / 3; position: sticky; top: 1rem; }
   .cartel form { margin-top: 0; } .previa canvas { max-height: calc(100vh - 7rem); width: auto; max-width: 100%; margin-inline: auto; }
 }
+.pista { margin: 0; font-size: .95rem; }
+.otra { display: grid; grid-template-columns: 3fr 2fr; gap: .5rem; } .otra select, .otra input { min-width: 0; }
+.colores { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: .4rem; }
+.colores label { display: flex; align-items: center; gap: .7rem; min-height: 3.25rem; padding: 0 .7rem; font-weight: 700; background: var(--bruma); border-radius: 4px; cursor: pointer; }
+.colores input { width: 2.4rem; height: 2.4rem; padding: 0; border: 0; background: none; cursor: pointer; }

@@ -1,8 +1,8 @@
-import { leerTiempo, escribirTiempo, puntos, comprobar, columna, nombrePrueba } from './calculo.js?v=631b238e';
-import { pintarCartel, esLiso, DURACION } from './escenas.js?v=631b238e';
-import { CONFIG } from './config.js?v=631b238e';
+import { leerTiempo, escribirTiempo, puntos, comprobar, columna, nombrePrueba } from './calculo.js?v=a0ecb86b';
+import { pintarCartel, esLiso, DURACION } from './escenas.js?v=a0ecb86b';
+import { CONFIG } from './config.js?v=a0ecb86b';
 
-const { campeonatos, base } = await (await fetch(new URL('datos.json?v=631b238e', import.meta.url))).json();
+const { campeonatos, base } = await (await fetch(new URL('datos.json?v=a0ecb86b', import.meta.url))).json();
 const $ = (s) => document.querySelector(s);
 const f = $('#calculadora'), g = $('#hacer-cartel');
 const DIA = 864e5;
@@ -22,7 +22,8 @@ for (const form of [f, g]) for (const [k, v] of Object.entries(guardado)) {
   const campo = form.elements.namedItem(k);
   if (!campo || typeof v !== 'string') continue;
   const opciones = campo instanceof RadioNodeList ? [...campo] : campo.options && [...campo.options];
-  if (opciones ? opciones.some((o) => o.value === v) : campo.type === 'text') campo.value = opciones ? v : v.slice(0, campo.maxLength);
+  if (opciones ? opciones.some((o) => o.value === v) 
+    : campo.type === 'color' ? /^#[\da-f]{6}$/.test(v) : campo.type === 'text') campo.value = opciones ? v : v.slice(0, campo.maxLength);
 }
 // Al llegar desde la página de una prueba, el tiempo que hubiera era de otra: se pone uno de unos 500 puntos.
 if (enlace.has('prueba') && !enlace.has('tiempo')) {
@@ -83,7 +84,8 @@ function calcular() {
   $('#lista').replaceChildren(...res.map((r) => fila(r, d)));
   $('#vacio').hidden = res.length > 0;
   $('#resumen').textContent = `${escribirTiempo(d.tiempo)} en ${nombrePrueba(d.prueba)}: tienes la mínima de ${si.length} de ${res.length} campeonatos.`;
-  ultimo = { ...d, pts, si };
+  ultimo = { ...d, pts, si, res: res.filter((r) => r.minima !== null) };
+  objetivos(); pistas();
   pintar();
 }
 
@@ -93,9 +95,48 @@ export function datosCartel(ancho, alto, firma) {
     ancho, alto, firma, arriba: 0, abajo: 0, estilo: e.estilo.value, color: esLiso(e.estilo.value) ? e.estilo.value : 'placa', // el A3 solo usa los lisos
     calle: e.calle.value, puesto: e.puesto.value, prueba: nombrePrueba(ultimo.prueba), piscina: ultimo.piscina,
     tiempo: escribirTiempo(ultimo.tiempo), nombre: e.nombre.value.trim(), detalle: e.detalle.value.trim(), puntos: ultimo.pts,
+    club: e.club.value.trim(), c1: e.c1.value, c2: e.c2.value, reto: reto(), marcas: jornada(), ...mejora(),
     logro: logro ? `Mínima · Cto. de España ${logro.nombre}` : '',
   };
 }
+// Lo que necesitan los estilos que cuentan algo más que el tiempo.
+function objetivos() { // la mínima más cercana, la primera
+  const s = g.elements.objetivo, antes = s.value, orden = [...ultimo.res].sort((a, b) => a.conseguida - b.conseguida || Math.abs(a.diferencia) - Math.abs(b.diferencia));
+  s.replaceChildren(...orden.map((r) => new Option(`${r.campeonato.nombre} (${r.conseguida ? '−' : '+'}${escribirTiempo(Math.abs(r.diferencia))})`, r.campeonato.id)));
+  if (orden.some((r) => r.campeonato.id === antes)) s.value = antes;
+}
+function reto() {
+  const r = ultimo.res.find((q) => q.campeonato.id === g.elements.objetivo.value);
+  return r ? { falta: escribirTiempo(Math.abs(r.diferencia)), sobra: r.conseguida, minima: escribirTiempo(r.minima), nombre: r.campeonato.nombre, hasta: fecha(r.campeonato.hasta) } : null;
+}
+function marcaAnterior() { const a = leerTiempo(g.elements.antes.value); return a > ultimo.tiempo ? a : null; }
+function mejora() {
+  const real = marcaAnterior(), antes = real ?? Math.round(ultimo.tiempo * 1.014) + 1; // sin dato, un ejemplo que no se deja descargar
+  const p = puntos(base, ultimo.piscina, ultimo.sexo, ultimo.prueba, antes);
+  return { antes: escribirTiempo(antes), mejora: escribirTiempo(antes - ultimo.tiempo), sube: p !== null && ultimo.pts > p ? ultimo.pts - p : 0 };
+}
+const otrasPruebas = () => [2, 3, 4, 5].map((n) => ({ campo: g.elements[`t${n}`], prueba: g.elements[`p${n}`].value, tiempo: leerTiempo(g.elements[`t${n}`].value) }));
+const esImposible = (prueba, tiempo) => { const b = base[ultimo.piscina][ultimo.sexo][prueba]; return Boolean(b) && tiempo < b * .85; };
+const jornada = () => [{ prueba: ultimo.prueba, tiempo: ultimo.tiempo }, ...otrasPruebas().filter((o) => o.tiempo && !esImposible(o.prueba, o.tiempo))].map(({ prueba, tiempo }) => ({
+  prueba: nombrePrueba(prueba), tiempo: escribirTiempo(tiempo), puntos: puntos(base, ultimo.piscina, ultimo.sexo, prueba, tiempo),
+  minima: comprobar(campeonatos.filter((c) => c.inicio >= hoy), { ...ultimo, prueba, tiempo }).some((r) => r.conseguida),
+}));
+// Qué falta para que el cartel sea verdad: [campo, mensaje], o null si está todo.
+function pega() {
+  const estilo = g.elements.estilo.value;
+  if (estilo === 'mejora' && !marcaAnterior()) return [g.elements.antes, g.elements.antes.value.trim() ? `La marca anterior tiene que ser más lenta que ${escribirTiempo(ultimo.tiempo)}.` : 'Escribe tu marca anterior. Lo que ves ahora es un ejemplo.'];
+  if (estilo === 'reto' && !reto()) return [f.elements.prueba, 'En esta prueba no hay mínima para tu año de nacimiento. Cambia la prueba arriba o elige otro estilo.'];
+  if (estilo === 'jornada') { const mal = otrasPruebas().find((o) => o.campo.value.trim() && (!o.tiempo || esImposible(o.prueba, o.tiempo))); if (mal) return [mal.campo, `Revisa el tiempo de ${nombrePrueba(mal.prueba)}. Escríbelo así: 58,32 o 1:02,45.`]; }
+  return null;
+}
+function pistas() {
+  const p = pega(), estilo = g.elements.estilo.value;
+  for (const n of document.querySelectorAll('.pista')) n.textContent = n.dataset.pista === estilo && p ? p[1] : n.dataset.bien;
+  g.elements.antes.setAttribute('aria-invalid', String(estilo === 'mejora' && Boolean(p && g.elements.antes.value.trim())));
+}
+// Antes de crear un archivo: si falta un dato, lo dice y lleva hasta el campo.
+function listo() { const p = ultimo ? pega() : ['', '']; if (!p) return true; if (p[0]) { avisar(p[1]); p[0].focus(); } return false; }
+
 const historia = () => g.elements.formato.value === 'historia';
 const paraInstagram = (k = 1) => ({ ...datosCartel(1080 * k, (historia() ? 1420 : 1350) * k, CONFIG.nombre), ...(historia() && { arriba: 250 * k, abajo: 250 * k }) });
 const lienzo = $('#lienzo');
@@ -154,9 +195,9 @@ async function enviar(file) {
 }
 const compartir = $('#compartir');
 compartir.hidden = !puedeCompartir('image/png', 'png');
-compartir.addEventListener('click', () => { if (ultimo) enviar(comoArchivo()); });
+compartir.addEventListener('click', () => { if (listo()) enviar(comoArchivo()); });
 function bajar() {
-  if (!ultimo) return;
+  if (!listo()) return;
   try { const a = comoArchivo(); descargar(a, a.name.slice(archivo('').length)); } catch { avisar(); }
 }
 
@@ -165,11 +206,11 @@ const bVideo = $('#video'), bEnviar = $('#compartir-video'), bBajar = $('#bajar-
 let video = null, pedido = 0;
 function olvidarVideo() { pedido++; video = null; bVideo.disabled = false; bVideo.textContent = 'Crear vídeo animado'; bEnviar.hidden = bBajar.hidden = true; }
 bVideo.addEventListener('click', async () => {
-  if (!ultimo) return;
+  if (!listo()) return;
   olvidarVideo(); pintar();
   const mio = pedido; bVideo.disabled = true; avisar('No cierres esta página mientras se crea el vídeo.');
   try {
-    const { crearVideo } = await import('./video.js?v=631b238e');
+    const { crearVideo } = await import('./video.js?v=a0ecb86b');
     const blob = await crearVideo(paraInstagram(), (k) => { if (mio !== pedido) return false; bVideo.textContent = `Creando vídeo: ${Math.round(k * 100)} %`; });
     if (!blob || mio !== pedido) return;
     video = new File([blob], archivo((historia() ? '-historia' : '') + '.mp4'), { type: 'video/mp4' });
@@ -180,7 +221,7 @@ bVideo.addEventListener('click', async () => {
 });
 bEnviar.addEventListener('click', () => { if (video) enviar(video); });
 bBajar.addEventListener('click', () => { if (video) descargar(video, video.name.slice(archivo('').length), 'Vídeo descargado.'); });
-import('./video.js?v=631b238e').then(({ sePuede }) => sePuede(1080, 1920)).then((si) => { bVideo.hidden = !si; }).catch(() => {});
+import('./video.js?v=a0ecb86b').then(({ sePuede }) => sePuede(1080, 1920)).then((si) => { bVideo.hidden = !si; }).catch(() => {});
 
 $('#compartir-resultado').addEventListener('click', async () => {
   if (!ultimo) return;
@@ -202,7 +243,7 @@ function guardar() {
 }
 f.addEventListener('input', () => { olvidarVideo(); calcular(); guardar(); miniaturas(); });
 g.addEventListener('input', (ev) => {
-  olvidarVideo(); extras(); guardar();
+  olvidarVideo(); extras(); if (ultimo) pistas(); avisar(''); guardar();
   if (ev.target.name === 'estilo' && !matchMedia('(prefers-reduced-motion: reduce)').matches) reproducir(); else pintar();
   if (ev.target.name !== 'estilo' && ev.target.name !== 'formato') miniaturas();
 });

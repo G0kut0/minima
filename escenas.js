@@ -1,104 +1,18 @@
 // Estilos del cartel. Cada escena dibuja el fotograma t (segundos); la imagen fija es el fotograma FIJA.
 // Todo va en proporción al ancho (u = 1 %), así que la miniatura, la imagen y el vídeo salen del mismo código.
-import { dibujar, fuente, encaja, pinta, recorta } from './cartel.js?v=631b238e';
-import { agua } from './agua.js?v=631b238e';
+import { dibujar, fuente, encaja, recorta } from './cartel.js?v=a0ecb86b';
+import { TINTA, PLACA, TAU, PIE, entre, tramo, sale, rebote, azar, nuevo, capa, linea, partes, dosLineas, cabeza, pie, velo, nadador } from './pincel.js?v=a0ecb86b';
+import { mejora, reto, banderas, jornada } from './logros.js?v=a0ecb86b';
+import { agua } from './agua.js?v=a0ecb86b';
 
 export const DURACION = 6, FIJA = 5.2;
 export const ESTILOS = {
-  fondo: 'Fondo', poyete: 'Poyete', podio: 'Podio', marcador: 'Marcador', burbujas: 'Burbujas', atardecer: 'Atardecer',
+  fondo: 'Fondo', mejora: 'Mejora', reto: 'Reto', banderas: 'Banderas', jornada: 'Jornada',
+  poyete: 'Poyete', podio: 'Podio', marcador: 'Marcador', burbujas: 'Burbujas', atardecer: 'Atardecer',
   placa: 'Placa', agua: 'Agua', noche: 'Noche',
 };
 export const esLiso = (estilo) => !ESCENAS[estilo];
-const TINTA = '#07121f', PLACA = '#ffd60a', TAU = Math.PI * 2;
-
-const entre = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const tramo = (t, a, b) => { const k = entre((t - a) / (b - a)); return k * k * (3 - 2 * k); };
-const sale = (k) => 1 - (1 - entre(k)) ** 3;
-const rebote = (k) => { // caída con dos botes
-  k = entre(k); if (k < .55) return (k / .55) ** 2;
-  if (k < .82) return 1 - .09 * (1 - ((k - .685) / .135) ** 2);
-  return 1 - .025 * (1 - ((k - .91) / .09) ** 2);
-};
-const azar = (s) => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let k = Math.imul(s ^ s >>> 15, 1 | s); k = k + Math.imul(k ^ k >>> 7, 61 | k) ^ k; return ((k ^ k >>> 14) >>> 0) / 4294967296; };
-const nuevo = (W, H) => { const l = document.createElement('canvas'); l.width = W; l.height = H; return l; };
-
-// Capas que se reutilizan entre fotogramas. Con tope de píxeles, para no llenar la memoria del móvil.
-const capas = new Map();
-function capa(clave, W, H, fn) {
-  clave = `${clave}|${W}x${H}`;
-  let l = capas.get(clave);
-  if (l) capas.delete(clave); else { l = nuevo(W, H); fn(l.getContext('2d'), l); }
-  capas.set(clave, l);
-  let total = 0; for (const c of capas.values()) total += c.width * c.height;
-  for (const [k, v] of capas) { if (total < 14e6 || v === l) break; total -= v.width * v.height; v.width = v.height = 0; capas.delete(k); }
-  return l;
-}
-
-// Una línea de cifras que llena la caja, estirada lo justo. y es el borde de arriba.
-function linea(x, texto, X, Y, AN, AL, lado = 0, max = 1.6) {
-  x.save();
-  x.font = fuente(1000); x.textAlign = 'left'; x.textBaseline = 'alphabetic';
-  const m = x.measureText(texto), w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
-  const sy = AL / x.measureText('0123456789').actualBoundingBoxAscent, sx = Math.min(AN / w, sy * max);
-  x.translate(X + (AN - w * sx) * lado, Y + AL); x.scale(sx, sy);
-  x.fillText(texto, m.actualBoundingBoxLeft, 0);
-  x.restore();
-  return w * sx;
-}
-const partes = (d) => { const [a, b] = d.tiempo.split(','); return [a, ',' + b]; };
-function dosLineas(x, d, X, Y, AN, AL, lados = [0, 1]) {
-  const hueco = AL * .05, h = (AL - hueco) / 2.16;
-  partes(d).forEach((t, i) => linea(x, t, X, Y + i * (h + hueco), AN, h, lados[i]));
-}
-function cabeza(x, d, W, y, color) {
-  const u = W / 100;
-  x.save(); x.fillStyle = color; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
-  pinta(x, d.prueba.toUpperCase(), 6 * u, y, 58 * u, 8 * u);
-  const s = `${d.piscina} M`, e = encaja(x, s, 24 * u, 8 * u);
-  x.font = fuente(e.px); x.textAlign = 'right'; x.fillText(s, 94 * u, y + e.sube);
-  x.restore();
-}
-function pie(x, d, W, y, color, extra = '') {
-  const u = W / 100;
-  x.save(); x.fillStyle = color; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
-  pinta(x, (d.nombre || 'Tu nombre').toUpperCase(), 6 * u, y, 62 * u, 8.5 * u);
-  x.font = `700 ${3 * u}px Texto, sans-serif`;
-  [[d.detalle, extra].filter(Boolean).join(' · '), d.logro].filter(Boolean).forEach((t, i) => x.fillText(recorta(x, t, 66 * u), 6 * u, y + (13.2 + 4.4 * i) * u));
-  x.textAlign = 'right';
-  if (d.puntos) {
-    x.font = fuente(11 * u); x.fillText(String(d.puntos), 94 * u, y + 8.5 * u);
-    x.font = `700 ${3 * u}px Texto, sans-serif`; x.fillText('puntos', 94 * u, y + 13.2 * u);
-  }
-  if (d.firma) { x.font = fuente(3.6 * u); x.fillText(d.firma, 94 * u, y + 17.6 * u); }
-  x.restore();
-}
-const PIE = 18.5; // alto del pie, en u
-// Oscurece la zona del pie para que el nombre se lea encima de cualquier fondo.
-function velo(x, W, H, y, u, rgb, k) {
-  const g = x.createLinearGradient(0, y - 7 * u, 0, y + 1.5 * u); g.addColorStop(0, `rgba(${rgb},0)`); g.addColorStop(1, `rgba(${rgb},${k})`);
-  x.fillStyle = g; x.fillRect(0, y - 7 * u, W, H);
-}
-
 // --- Fondo de piscina: el tiempo es un mosaico bajo la línea negra; pasa la sombra de un nadador ---
-function nadador(x, cx, cy, L, fase) {
-  x.save(); x.translate(cx, cy); x.scale(L, L); x.fillStyle = x.strokeStyle = '#001428'; x.lineCap = x.lineJoin = 'round';
-  x.rotate(Math.sin(fase) * .035);
-  const tr = (a, b, g) => { x.lineWidth = g; x.beginPath(); x.moveTo(...a); x.lineTo(...b); x.stroke(); };
-  x.beginPath(); x.ellipse(0, -.175, .034, .05, 0, 0, TAU); x.fill();
-  // Tronco en V hasta la cadera, y piernas juntas que acaban en punta
-  x.beginPath(); x.moveTo(-.03, -.14); x.bezierCurveTo(-.06, -.135, -.092, -.12, -.09, -.08); x.bezierCurveTo(-.08, 0, -.045, .05, -.05, .13);
-  x.bezierCurveTo(-.052, .22, -.035, .3, -.028, .36); x.lineTo(.028, .36); x.bezierCurveTo(.035, .3, .052, .22, .05, .13);
-  x.bezierCurveTo(.045, .05, .08, 0, .09, -.08); x.bezierCurveTo(.092, -.12, .06, -.135, .03, -.14); x.fill();
-  for (const l of [-1, 1]) {
-    // k = 1: brazo estirado delante; k = -1: mano junto al muslo; en medio, el codo se abre
-    const k = Math.cos(fase + (l > 0 ? 0 : Math.PI)), ab = 1 - k * k;
-    const hombro = [l * .072, -.1], codo = [l * (.066 + .075 * ab), -.1 - .16 * k], mano = [l * (.045 + .05 * ab), -.11 - .33 * k];
-    tr(hombro, codo, .042); tr(codo, mano, .03); tr(mano, [mano[0], mano[1] - .03 * Math.sign(k)], .024);
-    const p = Math.sin(fase * 3 + (l > 0 ? 0 : Math.PI)) * .016;
-    tr([l * .02, .33], [l * .02 + p * .5, .42], .03); tr([l * .02 + p * .5, .42], [l * .024 + p, .5], .018);
-  }
-  x.restore();
-}
 function fondo(x, W, H, d, t) {
   const u = W / 100, historia = d.arriba > 0, yPie = H - d.abajo - (PIE + (historia ? 0 : 5)) * u;
   const cols = 90, a = W / cols, filas = Math.ceil(H / a), fT = Math.round((d.arriba + (historia ? 35 : 26) * u) / a);
@@ -120,7 +34,7 @@ function fondo(x, W, H, d, t) {
   // La sombra se pinta pequeña y se amplía: sale desenfocada, como una sombra de verdad a dos metros.
   const w = 200, h = Math.round(w * H / W), som = capa('fondo-s', w, h, () => {}), s = som.getContext('2d');
   const yFin = fT * a - 19 * u, y = H * 1.25 + (yFin - H * 1.25) * sale(tramo(t, 0, 4.6) * .97 + .03 * t / DURACION);
-  s.clearRect(0, 0, w, h); nadador(s, w * .7, y * w / W, w * .8, t * 4.4);
+  s.clearRect(0, 0, w, h); nadador(s, w * .7, y * w / W, w * .8, t * 4.229);
   b.globalAlpha = .7; b.imageSmoothingQuality = 'high'; b.drawImage(som, 1.5 * u, 2 * u, W, H); b.globalAlpha = 1;
   const paso = tramo(t, .2, 1.4) * (1 - tramo(t, 2, 4.4));
   x.drawImage(agua(capaB, { modo: 0, t, fuerza: .55 + 3.2 * paso, luz: 1 + .5 * paso, tinte: [.72, 1, 1.02] }), 0, 0);
@@ -319,7 +233,7 @@ function atardecer(x, W, H, d, t) {
   cabeza(x, d, W, d.arriba + (historia ? 0 : 6) * u, '#2a0b3d'); pie(x, d, W, yPie, '#fff3cf');
 }
 
-const ESCENAS = { fondo, poyete, podio, marcador, burbujas, atardecer };
+const ESCENAS = { fondo, mejora, reto, banderas, jornada, poyete, podio, marcador, burbujas, atardecer };
 export function pintarCartel(lienzo, d, t = FIJA) {
   const escena = ESCENAS[d.estilo];
   if (!escena) return dibujar(lienzo, { ...d, color: d.estilo, t });
