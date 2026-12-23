@@ -23,12 +23,15 @@ function pinta(x, texto, izq, arriba, ancho, alto) {
   return e.alto;
 }
 
-export function dibujar(lienzo, { ancho, alto, color, prueba, piscina, tiempo, nombre, detalle, puntos, logro, firma }) {
+export function dibujar(lienzo, { ancho, alto, color, prueba, piscina, tiempo, nombre, detalle, puntos, logro, firma, arriba = 0, abajo = 0 }) {
   const c = COLORES[color] ?? COLORES.placa;
-  lienzo.width = ancho; lienzo.height = alto;
+  lienzo.width = ancho; lienzo.height = arriba + alto + abajo;
   const x = lienzo.getContext('2d');
   const u = ancho / 100, m = 6 * u, util = ancho - 2 * m;
-  x.fillStyle = c.fondo; x.fillRect(0, 0, ancho, alto);
+  x.fillStyle = c.fondo; x.fillRect(0, 0, ancho, lienzo.height);
+  // En una historia, Instagram tapa los extremos con sus botones: ahí solo va color.
+  x.fillStyle = c.franja; x.fillRect(0, arriba + alto - 1, ancho, abajo + 1);
+  x.translate(0, arriba);
   x.textBaseline = 'alphabetic';
 
   // Franja inferior, con nombre y datos

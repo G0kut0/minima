@@ -1,8 +1,8 @@
-import { leerTiempo, escribirTiempo, puntos, comprobar, columna, nombrePrueba } from './calculo.js';
-import { dibujar } from './cartel.js';
-import { CONFIG } from './config.js';
+import { leerTiempo, escribirTiempo, puntos, comprobar, columna, nombrePrueba } from './calculo.js?v=d5423875';
+import { dibujar } from './cartel.js?v=d5423875';
+import { CONFIG } from './config.js?v=d5423875';
 
-const { campeonatos, base } = await (await fetch(new URL('datos.json', import.meta.url))).json();
+const { campeonatos, base } = await (await fetch(new URL('datos.json?v=d5423875', import.meta.url))).json();
 const $ = (s) => document.querySelector(s);
 const f = $('#calculadora'), g = $('#hacer-cartel');
 const DIA = 864e5;
@@ -13,8 +13,10 @@ const el = (etiqueta, clase, texto) => { const n = document.createElement(etique
 // Recuerda lo último que se buscó, solo en este navegador.
 const guardado = (() => { try { return JSON.parse(localStorage.getItem('minima')) ?? {}; } catch { return {}; } })();
 // Los enlaces de las tablas llegan con ?prueba=L100 o ?anio=2010. Solo se aceptan esas claves.
+// Un resultado compartido llega detrás de #, que el navegador no manda al servidor.
 const enlace = new URLSearchParams(location.search);
-for (const k of ['prueba', 'anio', 'sexo', 'piscina']) if (enlace.has(k)) guardado[k] = enlace.get(k);
+for (const [k, v] of new URLSearchParams(location.hash.slice(1))) enlace.set(k, v);
+for (const k of ['prueba', 'anio', 'sexo', 'piscina', 'tiempo']) if (enlace.has(k)) guardado[k] = enlace.get(k);
 // Lo que viene de fuera solo entra si es una opción que existe; si no, se queda el valor de la página.
 for (const form of [f, g]) for (const [k, v] of Object.entries(guardado)) {
   const campo = form.elements.namedItem(k);
@@ -23,7 +25,7 @@ for (const form of [f, g]) for (const [k, v] of Object.entries(guardado)) {
   if (opciones ? opciones.some((o) => o.value === v) : campo.type === 'text') campo.value = opciones ? v : v.slice(0, campo.maxLength);
 }
 // Al llegar desde la página de una prueba, el tiempo que hubiera era de otra: se pone uno de unos 500 puntos.
-if (enlace.has('prueba')) {
+if (enlace.has('prueba') && !enlace.has('tiempo')) {
   const b = base[f.elements.piscina.value][f.elements.sexo.value][f.elements.prueba.value];
   if (b) f.elements.tiempo.value = escribirTiempo(Math.round(b * 2 ** (1 / 3)));
 }
@@ -93,7 +95,9 @@ export function datosCartel(ancho, alto, firma) {
     logro: logro ? `Mínima · Cto. de España ${logro.nombre}` : '',
   };
 }
-function pintar() { if (ultimo) dibujar($('#lienzo'), datosCartel(1080, 1350, CONFIG.nombre)); }
+const historia = () => g.elements.formato.value === 'historia';
+const paraInstagram = () => ({ ...datosCartel(1080, historia() ? 1420 : 1350, CONFIG.nombre), ...(historia() && { arriba: 250, abajo: 250 }) });
+function pintar() { if (ultimo) dibujar($('#lienzo'), paraInstagram()); }
 
 export const avisar = (t = 'No se ha podido crear el archivo. Prueba en un ordenador o cierra otras pestañas.') => { $('#aviso-cartel').textContent = t; };
 const archivo = (final) => `cartel-${nombrePrueba(ultimo.prueba)}-${escribirTiempo(ultimo.tiempo)}`.replace(/[\s:,]/g, '-') + final;
@@ -105,17 +109,17 @@ export function descargar(blob, final) {
 }
 function bajar() {
   const l = document.createElement('canvas');
-  dibujar(l, datosCartel(1080, 1350, CONFIG.nombre));
-  l.toBlob((b) => (b ? descargar(b, '.png') : avisar()), 'image/png');
+  dibujar(l, paraInstagram());
+  l.toBlob((b) => (b ? descargar(b, historia() ? '-historia.png' : '.png') : avisar()), 'image/png');
 }
 
 // Abre el menú de compartir del móvil (Instagram, WhatsApp…). El archivo se crea sin esperas porque Safari
 // solo deja compartir justo después del toque.
 function comoArchivo() {
   const l = document.createElement('canvas');
-  dibujar(l, datosCartel(1080, 1350, CONFIG.nombre));
+  dibujar(l, paraInstagram());
   const bytes = Uint8Array.from(atob(l.toDataURL('image/png').split(',')[1]), (c) => c.charCodeAt(0));
-  return new File([bytes], archivo('.png'), { type: 'image/png' });
+  return new File([bytes], archivo(historia() ? '-historia.png' : '.png'), { type: 'image/png' });
 }
 const compartir = $('#compartir');
 compartir.hidden = !navigator.canShare?.({ files: [new File([''], 'cartel.png', { type: 'image/png' })] });
@@ -123,6 +127,19 @@ compartir.addEventListener('click', async () => {
   if (!ultimo) return;
   try { await navigator.share({ files: [comoArchivo()] }); }
   catch (e) { if (e.name !== 'AbortError') avisar('No se ha podido abrir el menú de compartir. Descarga el cartel y súbelo desde la app.'); }
+});
+
+$('#compartir-resultado').addEventListener('click', async () => {
+  if (!ultimo) return;
+  const url = new URL('./', import.meta.url);
+  url.hash = new URLSearchParams({ prueba: ultimo.prueba, tiempo: escribirTiempo(ultimo.tiempo), piscina: ultimo.piscina, sexo: ultimo.sexo, anio: ultimo.anio });
+  const marca = `${escribirTiempo(ultimo.tiempo)} en ${nombrePrueba(ultimo.prueba)}`, n = ultimo.si.length;
+  const text = n ? `Con ${marca} hay mínima para ${n === 1 ? '1 campeonato' : `${n} campeonatos`} de España.` : `Esto es lo que falta para la mínima con ${marca}.`;
+  const nota = $('#nota-resultado');
+  try {
+    if (matchMedia('(pointer: coarse)').matches && navigator.share) await navigator.share({ text, url: url.href });
+    else { await navigator.clipboard.writeText(`${text} ${url.href}`); nota.textContent = 'Enlace copiado. Pégalo donde quieras.'; }
+  } catch (e) { if (e.name !== 'AbortError') nota.textContent = 'No se ha podido compartir. Haz una captura de pantalla.'; }
 });
 
 function guardar() {

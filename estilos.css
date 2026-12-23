@@ -122,3 +122,4 @@ th small { display: block; font-weight: 400; color: var(--gris); }
 .cartel p.aviso, .cartel p.junto { margin: 0; }
 .migas, .migas + .agua { margin-top: -1px; }
 @media (max-width: 47.99rem) { tbody th { white-space: normal; min-width: 7rem; } thead th { white-space: normal; } th, td { padding-inline: .5rem; } }
+.enviar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-top: 1.25rem; } .enviar p { max-width: 32rem; color: var(--gris); }

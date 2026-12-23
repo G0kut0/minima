@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/minima/icono.svg" type="image/svg+xml">
 <link rel="preload" href="/minima/fuentes/bigshoulders-900.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/minima/estilos.css">
+<link rel="stylesheet" href="/minima/estilos.css?v=d5423875">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Mínima","url":"https://g0kut0.github.io/minima/","inLanguage":"es","applicationCategory":"SportsApplication","operatingSystem":"Cualquiera","isAccessibleForFree":true,"description":"Calculadora de mínimas de los campeonatos de España de natación de 2027 y de puntos World Aquatics."}</script>
 </head>
 <body>
@@ -42,6 +42,7 @@
 <p id="resumen" role="status" class="oculto"></p>
 <div class="puntos"><span class="cifra" id="pts">–</span><small id="pts-nota">puntos World Aquatics</small></div>
 <ul class="lista" id="lista"></ul>
+<div class="enviar"><button class="boton" type="button" id="compartir-resultado">Compartir este resultado</button><p id="nota-resultado" role="status">El enlace lleva el tiempo, la prueba, la categoría y el año de nacimiento. No lleva tu nombre.</p></div>
 <p class="vacio" id="vacio" hidden>Para ese año de nacimiento no hay campeonatos de España con mínima en 2027. Los campeonatos máster no están incluidos.</p>
 <noscript><p class="vacio">La calculadora necesita JavaScript. Las tablas de mínimas de más abajo funcionan sin él.</p></noscript>
 </div></section>
@@ -52,6 +53,7 @@
 <form id="hacer-cartel" autocomplete="off">
 <div class="campo"><label for="nombre">Nombre</label><input type="text" id="nombre" name="nombre" maxlength="28"></div>
 <div class="campo"><label for="detalle">Club, competición o fecha</label><input type="text" id="detalle" name="detalle" maxlength="60"></div>
+<fieldset class="campo"><legend>Formato</legend><div class="par"><label><input type="radio" name="formato" value="publicacion" checked><span>Publicación</span></label><label><input type="radio" name="formato" value="historia"><span>Historia</span></label></div></fieldset>
 <fieldset class="campo"><legend>Color</legend><div class="par tres"><label><input type="radio" name="color" value="placa" checked><span>Placa</span></label><label><input type="radio" name="color" value="agua"><span>Agua</span></label><label><input type="radio" name="color" value="noche"><span>Noche</span></label></div></fieldset>
 <button class="boton" type="button" id="compartir" hidden>Compartir cartel</button>
 <button class="boton">Descargar cartel</button>
@@ -74,6 +76,6 @@
 <p>Lo que escribes se queda en tu navegador: no se envía a ningún sitio. GitHub, que aloja la web, registra la dirección IP de las visitas por seguridad.</p>
 <p>¿Ves un tiempo mal? Escribe a <a href="mailto:contacto@gammaestudio.es">contacto@gammaestudio.es</a>.</p>
 </div></footer>
-<link rel="preload" href="/minima/datos.json" as="fetch" crossorigin><script type="module" src="/minima/app.js"></script>
+<link rel="preload" href="/minima/datos.json?v=d5423875" as="fetch" crossorigin><script type="module" src="/minima/app.js?v=d5423875"></script>
 </body>
 </html>
