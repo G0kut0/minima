@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Te da la mínima? Campeonatos de España de natación 2027</title>
+<meta name="description" content="Escribe tu tiempo y mira a qué campeonatos de España de natación de 2027 te da, cuánto te falta y tus puntos World Aquatics.">
+<meta name="theme-color" content="#0b45d9">
+<meta property="og:title" content="¿Te da la mínima? Campeonatos de España de natación 2027">
+<meta property="og:description" content="Escribe tu tiempo y mira a qué campeonatos de España de natación de 2027 te da, cuánto te falta y tus puntos World Aquatics.">
+<link rel="canonical" href="https://g0kut0.github.io/minima/">
+<meta property="og:url" content="https://g0kut0.github.io/minima/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:image" content="https://g0kut0.github.io/minima/compartir.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/minima/icono.svg" type="image/svg+xml">
+<link rel="preload" href="/minima/fuentes/bigshoulders-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/minima/estilos.css">
+</head>
+<body>
+<header class="barra"><div class="ancho"><a class="marca" href="/minima/">mínima</a>
+<nav aria-label="Principal"><a href="/minima/#campeonatos">Mínimas</a><a href="/minima/#cartel">Cartel</a></nav></div></header>
+<main>
+<section class="agua"><div class="ancho">
+<h1>¿Te da la mínima?</h1>
+<form id="calculadora" class="mandos" autocomplete="off">
+<fieldset class="campo"><legend>Categoría</legend><div class="par"><label><input type="radio" name="sexo" value="F" checked><span>Mujer</span></label><label><input type="radio" name="sexo" value="M"><span>Hombre</span></label></div></fieldset>
+<div class="campo"><label for="anio">Año de nacimiento</label><select id="anio" name="anio"><option>2018</option><option>2017</option><option>2016</option><option>2015</option><option>2014</option><option>2013</option><option selected>2012</option><option>2011</option><option>2010</option><option>2009</option><option>2008</option><option>2007</option><option>2006</option><option>2005</option><option>2004</option><option>2003</option><option>2002</option><option>2001</option><option>2000</option><option>1999</option><option>1998</option><option>1997</option><option>1996</option><option>1995</option><option>1994</option><option>1993</option><option>1992</option><option>1991</option><option>1990</option><option>1989</option><option>1988</option><option>1987</option><option>1986</option><option>1985</option><option>1984</option><option>1983</option><option>1982</option><option>1981</option><option>1980</option><option>1979</option><option>1978</option><option>1977</option><option>1976</option><option>1975</option><option>1974</option><option>1973</option><option>1972</option><option>1971</option><option>1970</option><option>1969</option><option>1968</option><option>1967</option><option>1966</option><option>1965</option><option>1964</option><option>1963</option><option>1962</option><option>1961</option><option>1960</option><option>1959</option><option>1958</option><option>1957</option><option>1956</option><option>1955</option><option>1954</option><option>1953</option><option>1952</option><option>1951</option><option>1950</option><option>1949</option><option>1948</option><option>1947</option><option>1946</option><option>1945</option><option>1944</option><option>1943</option><option>1942</option><option>1941</option><option>1940</option></select></div>
+<div class="campo"><label for="prueba">Prueba</label><select id="prueba" name="prueba"><option value="L50">50 libre</option><option value="L100" selected>100 libre</option><option value="L200">200 libre</option><option value="L400">400 libre</option><option value="L800">800 libre</option><option value="L1500">1500 libre</option><option value="E50">50 espalda</option><option value="E100">100 espalda</option><option value="E200">200 espalda</option><option value="B50">50 braza</option><option value="B100">100 braza</option><option value="B200">200 braza</option><option value="M50">50 mariposa</option><option value="M100">100 mariposa</option><option value="M200">200 mariposa</option><option value="X100">100 estilos</option><option value="X200">200 estilos</option><option value="X400">400 estilos</option></select></div>
+<fieldset class="campo"><legend>Piscina</legend><div class="par"><label><input type="radio" name="piscina" value="25"><span>25 m</span></label><label><input type="radio" name="piscina" value="50" checked><span>50 m</span></label></div></fieldset>
+<div class="campo tiempo"><label for="tiempo">Tu tiempo</label>
+<input type="text" id="tiempo" name="tiempo" value="1:00,98" placeholder="1:02,45" maxlength="9" spellcheck="false" aria-describedby="aviso">
+<p class="aviso" id="aviso">Minutos, segundos y centésimas: 1:02,45.</p></div>
+</form>
+</div></section>
+<section class="resultado" id="salida" aria-label="Resultado"><div class="ancho">
+<p id="resumen" role="status" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"></p>
+<div class="puntos"><span class="cifra" id="pts">–</span><small id="pts-nota">puntos World Aquatics</small></div>
+<ul class="lista" id="lista"></ul>
+<p class="vacio" id="vacio" hidden>Para ese año de nacimiento no hay campeonatos de España con mínima en 2027. Los campeonatos máster no están incluidos.</p>
+<noscript><p class="vacio">La calculadora necesita JavaScript. Las tablas de mínimas de más abajo funcionan sin él.</p></noscript>
+</div></section>
+<section class="cartel" id="cartel"><div class="ancho">
+<div>
+<h2>Haz un cartel con tu marca</h2>
+<p>Usa el tiempo que has puesto arriba. Descárgalo gratis para Instagram o para el grupo del club.</p>
+<form id="hacer-cartel" autocomplete="off">
+<div class="campo"><label for="nombre">Nombre</label><input type="text" id="nombre" name="nombre" maxlength="28"></div>
+<div class="campo"><label for="detalle">Club, competición o fecha</label><input type="text" id="detalle" name="detalle" maxlength="60"></div>
+<fieldset class="campo"><legend>Color</legend><div class="par tres"><label><input type="radio" name="color" value="placa" checked><span>Placa</span></label><label><input type="radio" name="color" value="agua"><span>Agua</span></label><label><input type="radio" name="color" value="noche"><span>Noche</span></label></div></fieldset>
+<button class="boton">Descargar cartel</button>
+
+
+<p class="aviso" id="aviso-cartel" role="status" style="margin:0"></p>
+</form>
+</div>
+<canvas id="lienzo" width="1080" height="1350" role="img" aria-label="Vista previa del cartel con tu tiempo"></canvas>
+</div></section>
+<section class="bloque" id="campeonatos"><div class="ancho">
+<h2>Mínimas de los campeonatos de España 2027</h2>
+<ul class="indice"><li><a href="/minima/open-2027/"><strong>Absoluto Open P50</strong><span>Sabadell</span><span>5 al 9 de marzo</span></a></li><li><a href="/minima/junior-invierno-2027/"><strong>Junior P50 de marzo</strong><span>Sabadell</span><span>5 al 9 de marzo</span></a></li><li><a href="/minima/infantil-invierno-2027/"><strong>Infantil de invierno</strong><span>Cádiz</span><span>12 al 14 de marzo</span></a></li><li><a href="/minima/trials-2027/"><strong>Absoluto Trials P50</strong><span>Palma de Mallorca</span><span>27 al 30 de mayo</span></a></li><li><a href="/minima/alevin-2027/"><strong>Alevín P50</strong><span>Sede por determinar</span><span>8 al 11 de julio</span></a></li><li><a href="/minima/infantil-verano-2027/"><strong>Infantil de verano</strong><span>Sabadell</span><span>15 al 18 de julio</span></a></li><li><a href="/minima/junior-verano-2027/"><strong>Junior de verano</strong><span>Sabadell</span><span>22 al 25 de julio</span></a></li></ul>
+</div></section></main>
+<footer><div class="ancho">
+<p>Web hecha por un nadador. No es oficial ni tiene relación con la RFEN ni con World Aquatics. Tiempos copiados de las normativas publicadas y revisados el 23 de diciembre de 2026. Antes de inscribirte, confirma la mínima en el PDF oficial.</p>
+<p>Lo que escribes se queda en tu navegador: no se envía a ningún sitio. GitHub, que aloja la web, registra la dirección IP de las visitas por seguridad.</p>
+<p>¿Ves un tiempo mal? Escribe a <a href="mailto:contacto@gammaestudio.es">contacto@gammaestudio.es</a>.</p>
+</div></footer>
+<script type="module" src="/minima/app.js"></script>
+</body>
+</html>

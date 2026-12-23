@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://g0kut0.github.io/minima/sitemap.xml
