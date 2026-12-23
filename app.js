@@ -22,6 +22,11 @@ for (const form of [f, g]) for (const [k, v] of Object.entries(guardado)) {
   const opciones = campo instanceof RadioNodeList ? [...campo] : campo.options && [...campo.options];
   if (opciones ? opciones.some((o) => o.value === v) : campo.type === 'text') campo.value = opciones ? v : v.slice(0, campo.maxLength);
 }
+// Al llegar desde la página de una prueba, el tiempo que hubiera era de otra: se pone uno de unos 500 puntos.
+if (enlace.has('prueba')) {
+  const b = base[f.elements.piscina.value][f.elements.sexo.value][f.elements.prueba.value];
+  if (b) f.elements.tiempo.value = escribirTiempo(Math.round(b * 2 ** (1 / 3)));
+}
 
 let ultimo = null;
 
